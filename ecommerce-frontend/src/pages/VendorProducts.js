@@ -1,5 +1,6 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
+import { API_BASE_URL } from "../config";
 
 function VendorProducts() {
   const [products, setProducts] = useState([]);
@@ -27,7 +28,7 @@ function VendorProducts() {
 
     try {
       const res = await axios.post(
-        "http://localhost:2030/api/vendor/products/upload",
+        `${API_BASE_URL}/api/vendor/products/upload`,
         formData,
         {
           headers: {
@@ -56,7 +57,7 @@ function VendorProducts() {
 
     try {
       const res = await axios.get(
-        "http://localhost:2030/api/vendor/products/my-products",
+        `${API_BASE_URL}/api/vendor/products/my-products`,
         {
           headers: {
             Authorization: "Bearer " + token,
@@ -75,7 +76,7 @@ function VendorProducts() {
 
     try {
       await axios.post(
-        "http://localhost:2030/api/vendor/products",
+        `${API_BASE_URL}/api/vendor/products`,
         newProduct,
         {
           headers: {
@@ -108,7 +109,7 @@ function VendorProducts() {
 
     try {
       await axios.delete(
-        `http://localhost:2030/api/vendor/products/${id}`,
+        `${API_BASE_URL}/api/vendor/products/${id}`,
         {
           headers: {
             Authorization: "Bearer " + token,

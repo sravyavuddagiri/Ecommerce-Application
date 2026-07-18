@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { API_BASE_URL } from "../config";
 
 function AdminDashboard() {
   const [vendors, setVendors] = useState([]);
@@ -13,7 +14,7 @@ function AdminDashboard() {
   const token = localStorage.getItem("token");
 
   axios
-    .get("http://localhost:2030/api/admin/vendors", {
+    .get(`${API_BASE_URL}/api/admin/vendors`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -26,7 +27,7 @@ function AdminDashboard() {
     });
 
   axios
-    .get("http://localhost:2030/api/admin/products", {
+    .get(`${API_BASE_URL}/api/admin/products`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -44,7 +45,7 @@ function AdminDashboard() {
     const token = localStorage.getItem("token");
     try {
       await axios.put(
-        `http://localhost:2030/api/admin/vendors/${id}/approve`,
+        `${API_BASE_URL}/api/admin/vendors/${id}/approve`,
         {},
         {
           headers: {
@@ -65,7 +66,7 @@ function AdminDashboard() {
     const token = localStorage.getItem("token");
     try {
       await axios.put(
-        `http://localhost:2030/api/admin/vendors/${id}/reject`,
+        `${API_BASE_URL}/api/admin/vendors/${id}/reject`,
         {},
         {
           headers: {

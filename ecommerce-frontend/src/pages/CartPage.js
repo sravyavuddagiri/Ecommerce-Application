@@ -1,5 +1,6 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
+import { API_BASE_URL } from "../config";
 
 function CartPage() {
   const [cart, setCart] = useState([]);
@@ -13,7 +14,7 @@ function CartPage() {
 
     try {
       const res = await axios.get(
-        "http://localhost:2030/api/buyer/cart",
+        `${API_BASE_URL}/api/buyer/cart`,
         {
           headers: {
             Authorization: "Bearer " + token,

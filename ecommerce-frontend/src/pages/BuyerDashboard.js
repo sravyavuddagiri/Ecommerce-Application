@@ -1,5 +1,6 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
+import { API_BASE_URL } from "../config";
 
 function BuyerDashboard() {
   const [products, setProducts] = useState([]);
@@ -11,7 +12,7 @@ function BuyerDashboard() {
   const fetchAllProducts = async () => {
     try {
       const res = await axios.get(
-        "http://localhost:2030/api/vendor/products/all"
+        `${API_BASE_URL}/api/vendor/products/all`
       );
 
       setProducts(res.data);
@@ -24,7 +25,7 @@ function BuyerDashboard() {
 
   try {
     await axios.post(
-      `http://localhost:2030/api/buyer/cart/add/${productId}`,
+      `${API_BASE_URL}/api/buyer/cart/add/${productId}`,
       {},
       {
         headers: {

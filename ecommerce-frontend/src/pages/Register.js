@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { API_BASE_URL } from "../config";
 
 function Register() {
   const navigate = useNavigate();
@@ -31,7 +32,7 @@ function Register() {
         payload.gstNumber = gstNumber;
       }
 
-      await axios.post("http://localhost:2030/api/users/register", payload);
+      await axios.post(`${API_BASE_URL}/api/users/register`, payload);
 
       alert("Registration Successful!");
       navigate("/login");
