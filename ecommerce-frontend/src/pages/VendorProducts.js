@@ -13,6 +13,40 @@ function VendorProducts() {
     imageUrl: "",
   });
 
+  const [uploading, setUploading] = useState(false);
+
+  const handleImageChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const token = localStorage.getItem("token");
+    setUploading(true);
+
+    try {
+      const res = await axios.post(
+        "http://localhost:2030/api/vendor/products/upload",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+            Authorization: "Bearer " + token,
+          },
+        }
+      );
+
+      setNewProduct((prev) => ({ ...prev, imageUrl: res.data.imageUrl }));
+      alert("Image uploaded successfully!");
+    } catch (err) {
+      console.error(err);
+      alert("Error uploading image: " + (err.response?.data?.message || err.message));
+    } finally {
+      setUploading(false);
+    }
+  };
+
   useEffect(() => {
     fetchProducts();
   }, []);
@@ -42,7 +76,7 @@ function VendorProducts() {
     try {
       await axios.post(
         "http://localhost:2030/api/vendor/products",
-        newProduct, // ✅ NO vendorId
+        newProduct,
         {
           headers: {
             Authorization: "Bearer " + token,
@@ -54,7 +88,6 @@ function VendorProducts() {
 
       setShowForm(false);
 
-      // reset form
       setNewProduct({
         name: "",
         description: "",
@@ -63,11 +96,32 @@ function VendorProducts() {
         imageUrl: "",
       });
 
-      fetchProducts(); // refresh
-
+      fetchProducts();
     } catch (err) {
       console.error(err);
-      alert("Error adding product");
+      alert("Error adding product: " + (err.response?.data?.message || err.message));
+    }
+  };
+
+  const handleDelete = async (id) => {
+    const token = localStorage.getItem("token");
+
+    try {
+      await axios.delete(
+        `http://localhost:2030/api/vendor/products/${id}`,
+        {
+          headers: {
+            Authorization: "Bearer " + token,
+          },
+        }
+      );
+
+      alert("Product Deleted!");
+
+      fetchProducts();
+    } catch (err) {
+      console.error(err);
+      alert("Error deleting product");
     }
   };
 
@@ -113,13 +167,41 @@ function VendorProducts() {
             }
           />
 
-          <input
-            placeholder="Image URL"
-            value={newProduct.imageUrl}
-            onChange={(e) =>
-              setNewProduct({ ...newProduct, imageUrl: e.target.value })
-            }
-          />
+          <div style={{ margin: "15px 0", textAlign: "center" }}>
+            <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold", fontSize: "14px", color: "#333" }}>
+              Upload Product Image:
+            </label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleImageChange}
+              style={{
+                padding: "8px",
+                border: "1px solid #ccc",
+                borderRadius: "4px",
+                backgroundColor: "#fff",
+                cursor: "pointer",
+                maxWidth: "250px"
+              }}
+            />
+            {uploading && <p style={{ fontSize: "12px", color: "#0066cc", margin: "5px 0" }}>Uploading image, please wait...</p>}
+            {newProduct.imageUrl && (
+              <div style={{ marginTop: "10px" }}>
+                <p style={{ margin: "0 0 5px 0", fontSize: "12px", color: "green" }}>✔ Uploaded Preview:</p>
+                <img
+                  src={newProduct.imageUrl}
+                  alt="Uploaded Preview"
+                  style={{
+                    width: "100px",
+                    height: "100px",
+                    objectFit: "cover",
+                    borderRadius: "8px",
+                    border: "2px solid #4CAF50"
+                  }}
+                />
+              </div>
+            )}
+          </div>
 
           <br /><br />
           <button onClick={handleAddProduct}>Submit</button>
@@ -131,7 +213,7 @@ function VendorProducts() {
       ) : (
         products.map((p) => (
           <div
-            key={p.id}
+            key={p.productId}
             style={{
               border: "1px solid black",
               margin: "10px",
@@ -143,12 +225,21 @@ function VendorProducts() {
             <img
               src={p.imageUrl}
               alt={p.name}
-              style={{ width: "150px", height: "150px", objectFit: "cover" }}
+              style={{
+                width: "150px",
+                height: "150px",
+                objectFit: "cover",
+              }}
             />
 
             <p>{p.description}</p>
             <p>Price: {p.price}</p>
             <p>Stock: {p.stock}</p>
+
+            {/* ✅ DELETE BUTTON */}
+            <button onClick={() => handleDelete(p.productId)}>
+              Delete
+            </button>
           </div>
         ))
       )}

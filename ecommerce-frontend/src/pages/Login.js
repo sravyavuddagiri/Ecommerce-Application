@@ -14,6 +14,7 @@ function Login() {
       const res = await axios.post("http://localhost:2030/api/auth/login", {
         email: email,
         password: password,
+        role: role,
       });
 
       // Save token + role from backend
